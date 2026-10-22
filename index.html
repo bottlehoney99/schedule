@@ -18,7 +18,7 @@
       href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=autumn-20261008" />
+    <link rel="stylesheet" href="styles.css?v=events-20261022" />
   </head>
   <body>
     <div class="app-shell">
@@ -41,6 +41,11 @@
           </label>
         </div>
       </header>
+
+      <nav class="page-tabs" role="tablist" aria-label="화면 전환">
+        <button class="page-tab active" type="button" role="tab" data-page-view="calendar" aria-selected="true">캘린더</button>
+        <button class="page-tab" type="button" role="tab" data-page-view="events" aria-selected="false">행사 관리</button>
+      </nav>
 
       <section class="overview" aria-label="일정 요약">
         <div class="stats-grid" id="statsGrid"></div>
@@ -241,6 +246,139 @@
           <div class="task-list" id="taskList"></div>
         </section>
       </main>
+
+      <section class="event-board hidden" id="eventBoard" aria-label="행사 관리">
+        <aside class="event-sidebar">
+          <div class="section-heading">
+            <h2>행사</h2>
+            <button class="ghost-button" id="toggleArchivedEventsButton" type="button">종료 포함</button>
+          </div>
+          <div class="event-list" id="eventList"></div>
+
+          <form class="schedule-form event-form" id="eventForm">
+            <input id="editingEventId" type="hidden" />
+            <div class="section-heading">
+              <h2 id="eventFormTitle">새 행사</h2>
+              <button class="ghost-button hidden" id="cancelEventEditButton" type="button">편집 취소</button>
+            </div>
+
+            <label>
+              <span>행사명</span>
+              <input id="eventTitleInput" type="text" maxlength="60" placeholder="예: 2학기 학부모 상담주간" required />
+            </label>
+
+            <div class="form-grid">
+              <label>
+                <span>시작일</span>
+                <input id="eventStartInput" type="date" />
+              </label>
+              <label>
+                <span>종료일</span>
+                <input id="eventEndInput" type="date" />
+              </label>
+            </div>
+
+            <label>
+              <span>담당</span>
+              <input id="eventOwnerInput" type="text" maxlength="30" placeholder="예: 2학년부" />
+            </label>
+
+            <label>
+              <span>진행 단계 (쉼표로 구분)</span>
+              <input id="eventStagesInput" type="text" maxlength="200" placeholder="기획, 안내, 접수·제출, 준비, 실시, 정리" />
+            </label>
+
+            <label>
+              <span>메모</span>
+              <textarea id="eventMemoInput" maxlength="240" rows="2" placeholder="예산, 협조 부서, 참고 공문 번호 등"></textarea>
+            </label>
+
+            <button class="primary-button" type="submit">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+              <span id="eventSubmitLabel">행사 추가</span>
+            </button>
+          </form>
+        </aside>
+
+        <div class="event-detail">
+          <div class="empty-state" id="eventEmpty">왼쪽에서 행사를 추가하거나 선택하세요.</div>
+
+          <div class="hidden" id="eventContent">
+            <header class="event-detail-head">
+              <div>
+                <h2 id="eventTitle"></h2>
+                <p id="eventMeta"></p>
+                <p class="event-detail-memo" id="eventMemo"></p>
+              </div>
+              <div class="event-detail-actions">
+                <button class="ghost-button" id="editEventButton" type="button">수정</button>
+                <button class="ghost-button" id="archiveEventButton" type="button">종료 처리</button>
+                <button class="ghost-button event-delete-button" id="deleteEventButton" type="button">삭제</button>
+              </div>
+            </header>
+
+            <div class="stage-track" id="stageTrack" role="group" aria-label="진행 단계"></div>
+
+            <div class="event-next" id="eventNext"></div>
+
+            <div class="log-toolbar">
+              <h3>진행 기록</h3>
+              <div class="log-filters" id="logFilters" role="group" aria-label="기록 구분 필터"></div>
+            </div>
+
+            <form class="log-form" id="logForm">
+              <input id="editingLogId" type="hidden" />
+              <label>
+                <span>날짜</span>
+                <input id="logDateInput" type="date" required />
+              </label>
+              <label>
+                <span>구분</span>
+                <select id="logTypeInput">
+                  <option value="notice">안내</option>
+                  <option value="submit">제출요청</option>
+                  <option value="plan">일정</option>
+                  <option value="note">진행메모</option>
+                </select>
+              </label>
+              <label class="log-content-field">
+                <span>내용</span>
+                <input id="logContentInput" type="text" maxlength="120" placeholder="예: 가정통신문 발송 (상담 신청 안내)" required />
+              </label>
+              <label>
+                <span>대상</span>
+                <input id="logTargetInput" type="text" maxlength="30" placeholder="학부모" />
+              </label>
+              <label>
+                <span>제출 마감</span>
+                <input id="logDueInput" type="date" />
+              </label>
+              <div class="log-form-actions">
+                <button class="primary-button" type="submit" id="logSubmitButton">기록 추가</button>
+                <button class="ghost-button hidden" id="cancelLogEditButton" type="button">취소</button>
+              </div>
+            </form>
+
+            <div class="log-table-wrap">
+              <table class="log-table">
+                <thead>
+                  <tr>
+                    <th scope="col"><span class="sr-only">완료</span></th>
+                    <th scope="col">날짜</th>
+                    <th scope="col">구분</th>
+                    <th scope="col">내용</th>
+                    <th scope="col">대상</th>
+                    <th scope="col">제출 마감</th>
+                    <th scope="col">상태</th>
+                    <th scope="col"><span class="sr-only">관리</span></th>
+                  </tr>
+                </thead>
+                <tbody id="logTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
 
     <template id="eventTemplate">
@@ -297,5 +435,6 @@
 
     <script src="supabase-config.js"></script>
     <script src="app.js?v=autumn-20261015"></script>
+    <script src="events.js?v=events-20261022"></script>
   </body>
 </html>

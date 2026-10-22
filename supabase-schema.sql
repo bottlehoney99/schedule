@@ -159,3 +159,55 @@ for update
 to anon
 using (true)
 with check (true);
+
+-- 행사 관리(A 페이지 보조 탭)
+create table if not exists public.school_events (
+  id text primary key,
+  title text not null,
+  start_date date,
+  end_date date,
+  owner text not null default '',
+  memo text not null default '',
+  stages jsonb not null default '["기획","안내","접수·제출","준비","실시","정리"]'::jsonb,
+  current_stage integer not null default 0 check (current_stage >= 0),
+  archived boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.school_event_logs (
+  id text primary key,
+  event_id text not null references public.school_events (id) on delete cascade,
+  log_date date not null,
+  type text not null check (type in ('notice', 'submit', 'plan', 'note')),
+  content text not null,
+  target text not null default '',
+  due_date date,
+  done boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists school_event_logs_event_idx on public.school_event_logs (event_id);
+create index if not exists school_event_logs_date_idx on public.school_event_logs (log_date);
+
+alter table public.school_events enable row level security;
+alter table public.school_event_logs enable row level security;
+
+drop policy if exists "Public read school events" on public.school_events;
+drop policy if exists "Public insert school events" on public.school_events;
+drop policy if exists "Public update school events" on public.school_events;
+drop policy if exists "Public delete school events" on public.school_events;
+create policy "Public read school events" on public.school_events for select to anon using (true);
+create policy "Public insert school events" on public.school_events for insert to anon with check (true);
+create policy "Public update school events" on public.school_events for update to anon using (true) with check (true);
+create policy "Public delete school events" on public.school_events for delete to anon using (true);
+
+drop policy if exists "Public read school event logs" on public.school_event_logs;
+drop policy if exists "Public insert school event logs" on public.school_event_logs;
+drop policy if exists "Public update school event logs" on public.school_event_logs;
+drop policy if exists "Public delete school event logs" on public.school_event_logs;
+create policy "Public read school event logs" on public.school_event_logs for select to anon using (true);
+create policy "Public insert school event logs" on public.school_event_logs for insert to anon with check (true);
+create policy "Public update school event logs" on public.school_event_logs for update to anon using (true) with check (true);
+create policy "Public delete school event logs" on public.school_event_logs for delete to anon using (true);
