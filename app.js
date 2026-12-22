@@ -680,6 +680,7 @@ function renderCalendar() {
       const visibleSchedules = isExpanded ? daySchedules : daySchedules.slice(0, 4);
       const cell = document.createElement("div");
       cell.className = "day-cell";
+      cell.dataset.date = dateValue;
       cell.classList.toggle("is-muted", date.getMonth() !== state.visibleDate.getMonth());
       cell.classList.toggle("is-today", dateValue === todayValue);
       cell.classList.toggle("is-selected", dateValue === state.selectedDate);
